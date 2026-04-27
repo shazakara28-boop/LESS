@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>🎮 لعبة أنواع السكري التفاعلية</title>
+
+<style>
+body {
+    font-family: "Segoe UI", Tahoma;
+    margin: 0;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.container {
+    width: 90%;
+    max-width: 950px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    text-align: center;
+}
+
+h2 {
+    color: #5f27cd;
+    animation: floatText 2s infinite;
+}
+
+/* 3D تأثير */
+.random-box {
+    margin: 20px 0;
+    padding: 15px;
+    font-size: 24px;
+    font-weight: bold;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    transform: perspective(600px) rotateX(10deg);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* أزرار */
+button {
+    padding: 12px 22px;
+    margin: 5px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    color: white;
+}
+
+.pick { background: linear-gradient(135deg,#00c6ff,#0072ff); }
+.reset { background: linear-gradient(135deg,#ff758c,#ff7eb3); }
+.check { background: linear-gradient(135deg,#43e97b,#38f9d7); color:#000; }
+
+button:hover { transform: scale(1.05); }
+
+/* الجدول */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 20px;
+}
+
+th {
+    background: linear-gradient(135deg,#6a11cb,#2575fc);
+    color: white;
+    padding: 12px;
+}
+
+.row1 td { background: #fce4ec; }
+.row2 td { background: #e3f2fd; }
+.row3 td { background: #e8f5e9; }
+.row4 td { background: #fff3e0; }
+
+td {
+    border: 1px solid #ddd;
+    padding: 12px;
+}
+
+.select {
+    width: 95%;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+/* تصحيح */
+.correct {
+    background: #2ecc71 !important;
+    color: white;
+}
+
+.wrong {
+    background: #e74c3c !important;
+    color: white;
+}
+
+/* النتيجة 3D */
+#result {
+    margin-top: 15px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+    transform: perspective(500px) rotateY(5deg);
+}
+
+/* حركة */
+@keyframes floatText {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+    100% { transform: translateY(0px); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎮 لعبة أنواع السكري</h2>
+
+<button class="pick" onclick="pickStudent()">🎯 اختيار طالبة</button>
+<button class="reset" onclick="resetNames()">🔄 إعادة</button>
+
+<div class="random-box" id="studentName">
+👩‍🎓 اضغطي لاختيار طالبة
+</div>
+
+<table>
+<tr>
+<th></th>
+<th>النوع الأول</th>
+<th>النوع الثاني</th>
+</tr>
+
+<tr class="row1">
+<td>الآلية</td>
+<td><select class="select" data-answer="1">
+<option value="">اختر</option>
+<option value="0">مقاومة الأنسولين</option>
+<option value="1">انخفاض أو عدم إنتاج الأنسولين</option>
+</select></td>
+<td><select class="select" data-answer="0">
+<option value="">اختر</option>
+<option value="0">مقاومة جزئية</option>
+<option value="1">توقف البنكرياس</option>
+</select></td>
+</tr>
+
+<tr class="row2">
+<td>عوامل الخطر</td>
+<td><select class="select" data-answer="0">
+<option value="">اختر</option>
+<option value="0">وراثي</option>
+<option value="1">سمنة</option>
+</select></td>
+<td><select class="select" data-answer="1">
+<option value="">اختر</option>
+<option value="0">وراثي فقط</option>
+<option value="1">سمنة وقلة حركة</option>
+</select></td>
+</tr>
+
+<tr class="row3">
+<td>الأشخاص</td>
+<td><select class="select" data-answer="1">
+<option value="">اختر</option>
+<option value="0">البالغون</option>
+<option value="1">الأطفال</option>
+</select></td>
+<td><select class="select" data-answer="0">
+<option value="">اختر</option>
+<option value="0">البالغون</option>
+<option value="1">الأطفال</option>
+</select></td>
+</tr>
+
+<tr class="row4">
+<td>المعدل</td>
+<td><select class="select" data-answer="0">
+<option value="">اختر</option>
+<option value="0">5%</option>
+<option value="1">95%</option>
+</select></td>
+<td><select class="select" data-answer="1">
+<option value="">اختر</option>
+<option value="0">5%</option>
+<option value="1">95%</option>
+</select></td>
+</tr>
+
+</table>
+
+<button class="check" onclick="checkAnswers()">✅ تحقق</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+let originalNames = [
+"اسماء خالد عبدالله اليزيدى",
+"الهنوف سعيد عبدالعزيز عيد العيد",
+"انفال فهد جازى الرمال الشمرى",
+"جواهر سعد عمر خميس الشرم",
+"رغد حمزة سيف محمد الزبيدي",
+"رقيه احمد سعيد سعيد محسن",
+"شهد راشد محمد الجفالى النعيمى",
+"شوق على اسماعيل احمد حسن",
+"شيخه سيف سعيد المحرول الهاجرى",
+"عبير مخلص ضاهر",
+"فاطمه ابراهيم مبارك فيصل المهندى",
+"مريم احمد حسين اسماعيل حمدى",
+"مهره فهد احمد محمد اللنجاوى",
+"نجلاء احمد يوسف الربيعه الكوارى",
+"نجود عثمان مرزوق فرج العبدالله"
+];
+
+let names = [...originalNames];
+
+function pickStudent() {
+    if (names.length === 0) {
+        document.getElementById("studentName").innerHTML = "🎉 تم اختيار الجميع";
+        return;
+    }
+    let i = Math.floor(Math.random() * names.length);
+    let chosen = names[i];
+    names.splice(i,1);
+    document.getElementById("studentName").innerHTML = "🎯 " + chosen;
+}
+
+function resetNames() {
+    names = [...originalNames];
+    document.getElementById("studentName").innerHTML = "🔄 تم إعادة الأسماء";
+}
+
+function checkAnswers() {
+    let selects = document.querySelectorAll(".select");
+    let score = 0;
+
+    selects.forEach(sel => {
+        let correct = sel.dataset.answer;
+        let value = sel.value;
+
+        sel.classList.remove("correct","wrong");
+
+        if (value === "") return;
+
+        if (value === correct) {
+            sel.classList.add("correct");
+            score++;
+        } else {
+            sel.classList.add("wrong");
+        }
+    });
+
+    let percent = (score / selects.length) * 100;
+
+    let bioWords = [
+        "🧬 علم الأحياء حياة!",
+        "🧠 فهمك للخلية مذهل!",
+        "🦠 اكتشفي عالم الميكروبات!",
+        "🌿 العلم نور والحياة فهم!",
+        "🔬 أنتِ عالمة أحياء مستقبلية!"
+    ];
+
+    let randomWord = bioWords[Math.floor(Math.random() * bioWords.length)];
+
+    let message = "";
+
+    if (percent === 100) {
+        message = "🏆 فيت 100! ممتاز جداً 🔥 " + randomWord;
+    } else if (percent >= 70) {
+        message = "👍 جيد جداً " + randomWord;
+    } else {
+        message = "📘 يحتاج مراجعة " + randomWord;
+    }
+
+    document.getElementById("result").innerHTML =
+        "🏆 نتيجتك: " + score + " / " + selects.length +
+        "<br>" + message;
+}
+</script>
+
+</body>
+</html>
